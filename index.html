@@ -89,12 +89,12 @@ body.nen{background:var(--cham)}.nen #hd .w{min-height:calc(100dvh - var(--db,56
 .mau{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mau button{background:var(--bg);border-radius:10px;font-weight:600;font-size:14px;padding:6px 8px}.dt2{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.xma .g{background:var(--zone)}
 .mql{font-size:22px!important;text-transform:uppercase;letter-spacing:.12em;text-align:center}.mql::placeholder{font-size:17px;letter-spacing:0;text-transform:none}.em .b{padding-inline:26px}
 
-.cho .b,.cho dialog button:not([data-a=shut]){opacity:.55;pointer-events:none}#tai{position:fixed;inset:0 0 auto;height:4px;background:var(--soi);z-index:20;transform:scaleX(0);transform-origin:0}.cho #tai{transform:scaleX(.9);transition:transform 6s cubic-bezier(.1,.8,.3,1)}#ts{bottom:28px}main{padding-bottom:60px}.vt{list-style:none;margin:18px 0 0;padding:0;color:#fff}.vt li{border-top:1px solid #ffffff33;padding:12px 0}.vt b{display:block;font-size:18px}.vt span{color:#d9dcff}
+.cho .b,.cho dialog button:not([data-a=shut]){opacity:.55;pointer-events:none}#tai{position:fixed;inset:0 0 auto;height:4px;background:var(--soi);z-index:20;transform:scaleX(0);transform-origin:0}.cho #tai{transform:scaleX(.9);transition:transform 6s cubic-bezier(.1,.8,.3,1)}#ts{bottom:28px}main{padding-bottom:60px}[data-d=bm]::before{display:none}.vt{list-style:none;margin:18px 0 0;padding:0;color:#fff}.vt li{border-top:1px solid #ffffff33;padding:12px 0}.vt b{display:block;font-size:18px}.vt span{color:#d9dcff}
 </style></head><body>
 <div id="tai"></div><header id="hd"></header><main class="w" id="m"></main><div id="ts" role="status"></div><dialog id="dg" aria-label="Chi tiết"><div></div></dialog>
 <script>
 "use strict";
-const API='';
+const API='https://script.google.com/macros/s/AKfycbxDBOs6AMjyVAs4VPO6WnlKleLxipUC9nNT5Hioz-ynsxtdY61OKaKpFs0lFs-w3AuS/exec';
 const gate=(o,t)=>`<svg class="gate ${o?'open':''}" viewBox="0 -40 360 170" role="img" aria-label="${t}"><rect y="122" width="360" height="4" fill="#5a60c4"/><g class="arm"><rect x="40" y="67" width="296" height="14" rx="3" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<path d="M${78+i*44} 67h20l-8 14h-20z" fill="#ff7a1a"/>`).join('')}<rect x="22" y="62" width="22" height="24" rx="3" fill="#8f95ea"/></g><rect x="38" y="60" width="28" height="62" rx="4" fill="#1d2166" stroke="#8f95ea" stroke-width="2"/><circle cx="52" cy="74" r="5" fill="${o?'#5be0a6':'#ff7a1a'}"/></svg>`;
 const $=q=>document.querySelector(q),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const NM={CC:'Củ Chi',TB:'Trảng Bàng',UN:'Unitex'},QK={0:'Ô 2',2:'Ô 3',1:'1 chữ ký'},CD=['Trưởng ca','Quản đốc','Quản lý','Phó phòng','Trưởng phòng','Giám đốc sản xuất'];
