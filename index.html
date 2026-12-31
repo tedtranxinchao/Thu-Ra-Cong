@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Thử giấy ra cổng</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#181a3a;font:17px/1.4 system-ui,sans-serif;padding-bottom:40px}
+header{background:#2a2f86;color:#fff;padding:20px 16px}h1{margin:0;font-size:26px}main{max-width:560px;margin:auto;padding:16px}
+section{border-bottom:2px solid #d9dcf3;padding:18px 0}h2{margin:0 0 10px;font-size:20px;display:flex;justify-content:space-between;gap:10px}h2 b{font-size:16px;color:#6a6e95;white-space:nowrap}h2 b.ok{color:#0b7a4b}h2 b.bad{color:#b3261e}
+button,label.nut{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:#ff7a1a;color:#1d1140;font:600 18px system-ui,sans-serif;margin-top:10px;text-align:center;line-height:56px;padding:0 12px}button.p,label.p{background:#ecedf9;color:#2a2f86}button:disabled{opacity:.5}
+input[type=text]{width:100%;font-size:28px;text-align:center;letter-spacing:.2em;padding:10px;border:2px solid #cfd2ec;border-radius:12px;margin-top:10px}
+video{width:100%;border-radius:14px;background:#000;margin-top:10px;display:none}#qr{text-align:center}#qr img{width:min(80vw,300px);image-rendering:pixelated}p{margin:8px 0}small{color:#5a5e85}pre{white-space:pre-wrap;background:#ecedf9;border-radius:12px;padding:14px;font-size:15px}
+</style></head><body><header><h1>Thử trên điện thoại</h1></header><main>
+<section id="s0"><h2>Nối với Google</h2><input type="text" id="api" style="font-size:16px;letter-spacing:0;text-align:left" placeholder="Dán đường dẫn Apps Script vào đây"><button data-a="noi">Nối</button><small id="t0"></small></section>
+<section id="s1"><h2>1. Mở bằng mã QR <b></b></h2><div id="qr"></div><small id="t1"></small></section>
+<section id="s2"><h2>2. Quét bằng camera <b></b></h2><button data-a="quet">Mở camera quét mã</button><video id="v" playsinline muted></video><label class="nut p">Chụp ảnh mã<input type="file" accept="image/*" capture="environment" id="anh" hidden></label><small id="t2"></small></section>
+<section id="s3"><h2>3. Mã gửi về email <b></b></h2><button data-a="gui">Gửi mã</button><input type="text" id="ma" inputmode="numeric" maxlength="6" placeholder="6 số"><button class="p" data-a="ktra">Kiểm tra mã</button><small id="t3"></small></section>
+<section id="s4"><h2>4. Giấy PDF <b></b></h2><button data-a="pdf">Tạo giấy và gửi về email</button><small id="t4"></small></section>
+<section id="s5"><h2>5. Tốc độ <b></b></h2><button data-a="tocdo">Thử 20 lượt cùng lúc</button><small id="t5"></small></section>
+<section id="s6"><h2>6. Nhớ đăng nhập <b></b></h2><small id="t6"></small></section>
+<section><h2>Kết quả</h2><pre id="kq"></pre><small>Chụp màn hình phần này gửi lại</small></section>
+</main><script>
+/* Trang này không chứa dữ liệu. Mã dự án Apps Script nằm sau dấu # của đường dẫn, máy nhớ lại sau lần đầu */
+var P=new URLSearchParams(location.hash.slice(1)),MA=(P.get('ma')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12),ID=(P.get('k')||doc('k')).replace(/[^\w-]/g,''),TRANG=location.href.split('#')[0].split('?')[0];
+function doc(k){try{return localStorage.getItem('gr_'+k)||''}catch(e){return ''}}function ghi(k,v){try{localStorage.setItem('gr_'+k,v);return true}catch(e){return false}}
+if(ID)ghi('k',ID);
+var KQ={},$=function(i){return document.getElementById(i)};
+var MAY=(function(){var u=navigator.userAgent;return (/iPhone/.test(u)?'iPhone':/iPad|Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':'Máy tính')+', '+(/Zalo/i.test(u)?'Zalo':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'khác')})();
+function kq(n,ok,t){KQ[n]=(ok?'ĐƯỢC':'LỖI')+(t?', '+t:'');var b=document.querySelector('#s'+n+' h2 b');b.textContent=ok?'Được':'Lỗi';b.className=ok?'ok':'bad';if(t)$('t'+n).textContent=t;ve()}
+function ve(){var L=['Mở bằng QR','Camera','Email','PDF','Tốc độ','Nhớ đăng nhập'];$('kq').textContent=MAY+'\n'+L.map(function(l,i){return (i+1)+'. '+l+': '+(KQ[i+1]||'chưa thử')}).join('\n')+(KQ.anh?'\n2b. Chụp ảnh mã: '+KQ.anh:'')}
+/* Không gửi kèm tài khoản Google của máy (credentials: omit), nên máy đăng nhập Gmail nào cũng như nhau */
+function goi(f,a,xong,loi){if(!ID)return loi('chưa nối với Google');fetch('https://script.google.com/macros/s/'+ID+'/exec',{method:'POST',credentials:'omit',body:JSON.stringify({f:f,a:a})}).then(function(r){if(!r.ok)throw new Error('Google trả lỗi '+r.status);return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(e){throw new Error('Google không trả đúng dữ liệu, xem lại bước triển khai')}if(d.loiChung)loi(d.loiChung);else xong(d.kq)}).catch(function(e){loi(e.message||String(e))})}
+function noi(b){var m=/macros\/s\/([\w-]+)\/exec/.exec($('api').value);if(!m){$('t0').textContent='Đường dẫn chưa đúng, phải kết thúc bằng /exec';return}ID=m[1];b.disabled=true;$('t0').textContent='Đang nối';goi('chao','',function(){b.disabled=false;ghi('k',ID);$('t0').textContent='Đã nối. Quét mã QR ở mục 1 bằng điện thoại';veQR()},function(e){b.disabled=false;$('t0').textContent='Chưa nối được: '+e})}
+/* Thử lần lượt vài nơi chứa thư viện, nơi này hỏng thì sang nơi kia */
+function nap(ds,co,xong,hong){if(co())return xong();if(!ds.length)return hong();var s=document.createElement('script');s.src=ds[0];s.onload=function(){co()?xong():nap(ds.slice(1),co,xong,hong)};s.onerror=function(){nap(ds.slice(1),co,xong,hong)};document.head.appendChild(s)}
+var TV_DOC=['https:'+'/'+'/cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https:'+'/'+'/unpkg.com/jsqr@1.4.0/dist/jsQR.js'],TV_TAO=['https:'+'/'+'/cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','https:'+'/'+'/unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
+if(MA)kq(1,true,'mở đúng, nhận mã '+MA);else $('t1').textContent='Dùng camera có sẵn của điện thoại quét mã này';
+function veQR(){if(!ID)return;nap(TV_TAO,function(){return typeof qrcode!=='undefined'},function(){var q=qrcode(0,'M');q.addData(TRANG+'#ma=THU1&k='+ID);q.make();$('qr').innerHTML='<img alt="Mã QR" src="'+q.createDataURL(6,24)+'">'},function(){$('t1').textContent='Không tải được thư viện tạo mã QR'})}
+veQR();if(MA)$('s0').style.display='none';else if(ID)$('t0').textContent='Đã nối';
+function hopLe(d){return d.indexOf('ma=THU1')>=0}
+function docAnh(c,w,h){var x=c.getContext('2d',{willReadFrequently:true});var r=jsQR(x.getImageData(0,0,w,h).data,w,h);return r&&r.data||''}
+var dong=null;
+function quet(){var v=$('v');if(dong){dong();return}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){kq(2,false,'máy không cho trang này dùng camera');return}
+nap(TV_DOC,function(){return typeof jsQR!=='undefined'},function(){var t0=Date.now();
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(st){v.srcObject=st;v.style.display='block';v.play();$('t2').textContent='Đưa camera vào mã QR ở mục 1 trên máy khác';var c=document.createElement('canvas'),song=true;
+dong=function(){song=false;st.getTracks().forEach(function(t){t.stop()});v.style.display='none';dong=null};
+(function lap(){if(!song)return;if(v.videoWidth){var k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);var d=docAnh(c,c.width,c.height);if(d){dong();kq(2,hopLe(d),hopLe(d)?'đọc sau '+((Date.now()-t0)/1000).toFixed(1)+' giây':'đọc ra mã khác');return}}setTimeout(lap,120)})()
+}).catch(function(e){var P=document.permissionsPolicy||document.featurePolicy,ch=P&&P.allowsFeature?(P.allowsFeature('camera')?'trang được phép, máy này từ chối quyền':'trình duyệt này không cho trang dùng camera'):'chưa rõ ai chặn';kq(2,false,ch+' ('+e.name+', '+e.message+')')})},function(){kq(2,false,'không tải được thư viện đọc mã')})}
+$('anh').onchange=function(){var f=this.files[0];if(!f)return;nap(TV_DOC,function(){return typeof jsQR!=='undefined'},function(){var i=new Image();i.onload=function(){var k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k|0;c.height=i.height*k|0;c.getContext('2d').drawImage(i,0,0,c.width,c.height);var d=docAnh(c,c.width,c.height);KQ.anh=d?(hopLe(d)?'ĐƯỢC':'đọc ra mã khác'):'LỖI, không thấy mã trong ảnh';$('t2').textContent='Chụp ảnh mã: '+KQ.anh;ve()};i.src=URL.createObjectURL(f)},function(){KQ.anh='LỖI, không tải được thư viện';ve()});this.value=''};
+function gui(b){b.disabled=true;$('t3').textContent='Đang gửi';goi('guiMa','',function(r){b.disabled=false;if(r.loi)kq(3,false,r.loi);else $('t3').textContent='Đã gửi tới '+r.toi+'. Mở email lấy mã rồi nhập vào ô trên'},function(e){b.disabled=false;kq(3,false,e)})}
+function ktra(b){b.disabled=true;goi('kiemMa',$('ma').value,function(r){b.disabled=false;if(r.ok)kq(3,true,'nhận mã sau '+r.giay+' giây');else $('t3').textContent=r.loi},function(e){b.disabled=false;kq(3,false,e)})}
+function pdf(b){b.disabled=true;var t=Date.now();$('t4').textContent='Đang tạo';goi('taoPdf','',function(r){b.disabled=false;if(r.loi)kq(4,false,r.loi);else kq(4,true,'mất '+((Date.now()-t)/1000).toFixed(1)+' giây, mở email xem file')},function(e){b.disabled=false;kq(4,false,e)})}
+function tocdo(b){b.disabled=true;$('t5').textContent='Đang thử';var n=20,x=0,l=0,a=[],t=Date.now(),cuoi='';function het(){if(x+l<n)return;b.disabled=false;a.sort(function(p,q){return p-q});kq(5,l===0,(l?l+' lượt lỗi: '+cuoi+'. ':'')+(a.length?'nhanh nhất '+(a[0]/1000).toFixed(1)+' giây, chậm nhất '+(a[a.length-1]/1000).toFixed(1)+' giây':''))}for(var i=0;i<n;i++)goi('luot',i,function(){x++;a.push(Date.now()-t);het()},function(e){l++;cuoi=e;het()})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)({quet:quet,gui:gui,ktra:ktra,pdf:pdf,tocdo:tocdo,noi:noi})[b.dataset.a](b)});
+/* Lần đầu ghi lại, lần mở sau đọc ra: biết máy có giữ được đăng nhập không */
+try{var nho=localStorage.getItem('gr_nho'),luc=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});if(nho)kq(6,true,'còn nhớ từ lúc '+nho);else{localStorage.setItem('gr_nho',luc);$('t6').textContent='Đã ghi lúc '+luc+'. Đóng hẳn trang, mở lại bằng mã QR để thử'}}catch(e){kq(6,false,'máy không cho lưu, '+e.name)}
+ve();
+</script></body></html>
